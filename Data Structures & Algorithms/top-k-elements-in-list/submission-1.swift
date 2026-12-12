@@ -1,45 +1,36 @@
-struct NumFreq: Comparable {
-    let num: Int
-    let freq: Int
-
-    // Compare elements primarily by frequency
-    static func < (lhs: NumFreq, rhs: NumFreq) -> Bool {
-        if lhs.freq == rhs.freq {
-            return lhs.num < rhs.num
-        }
-
-        return lhs.freq < rhs.freq
-    }
-}
-
 class Solution {
-    func topKFrequent(_ nums: [Int], _ k: Int) -> [Int] {
-        // Count the frequency of each number
-        var count = [Int: Int]()
+    typealias Number = Int
+    typealias Frequency = Int
 
-        for num in nums {
-            count[num, default: 0] += 1
+    func topKFrequent(_ nums: [Number], _ k: Int) -> [Number] {
+        // Example: nums = [4, 4, 4, 7, 7, 8, 9], k = 2
+
+        // Step 1: Count the frequency of each number.
+        // Key: Number
+        // Value: Frequency
+        // Example: [4: 3, 7: 2, 8: 1, 9: 1]
+        var counts: [Number: Frequency] = [:]
+
+        for number in nums {
+            counts[number, default: 0] += 1
         }
 
-        // Maintain a heap containing the k most frequent elements
-        var heap: Heap<NumFreq> = []
+        // Step 2: Group numbers by frequency.
+        // Index: Frequency
+        // Value: Numbers with that frequency
+        // Example: [[], [8, 9], [7], [4], [], [], [], []]
+        var buckets = [[Number]](repeating: [], count: nums.count + 1)
 
-        for (num, freq) in count {
-            heap.insert(NumFreq(num: num, freq: freq))
-
-            // Remove the least frequent element if the heap exceeds k
-            if heap.count > k {
-                heap.removeMin()
-            }
+        for (number, frequency) in counts {
+            buckets[frequency].append(number)
         }
 
-        // Extract the numbers from the remaining heap elements
-        var res = [Int]()
-
-        while !heap.isEmpty {
-            res.append(heap.removeMin().num)
-        }
-
-        return res
+        // Step 3: Retrieve the k most frequent numbers.
+        return Array(
+            buckets.reversed()                  // [[], [], [], [], [4], [7], [8, 9], []]
+                .lazy                           // Evaluate on demand
+                .flatMap { $0 }                 // [4, 7, 8, 9]
+                .prefix(k)                      // [4, 7]
+        )
     }
 }
