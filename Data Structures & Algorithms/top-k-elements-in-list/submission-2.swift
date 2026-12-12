@@ -1,26 +1,44 @@
+import HeapModule
+
 class Solution {
     func topKFrequent(_ nums: [Int], _ k: Int) -> [Int] {
-        // Count the frequency of each number
-        var count = [Int: Int]()
-        for n in nums {
-            count[n, default: 0] += 1
+        // Count how many times each number appears.
+        var counts: [Int: Int] = [:]
+        for num in nums {
+            counts[num, default: 0] += 1
         }
 
-        // Convert the dictionary into (frequency, number) tuples
-        var arr = [(Int, Int)]()
-        for (num, cnt) in count {
-            arr.append((cnt, num))
+        // Keep up to k candidates, with the least frequent one at the minimum.
+        var heap: Heap<NumFreq> = []
+
+        for (num, freq) in counts {
+            heap.insert(NumFreq(num: num, freq: freq))
+            if heap.count > k {
+                // Drop the least frequent candidate to keep only the best k so far.
+                _ = heap.removeMin()
+            }
         }
 
-        // Sort the tuples by frequency in ascending order
-        arr.sort { $0.0 < $1.0 }
-
-        // Extract the k most frequent numbers from the end
-        var res = [Int]()
-        while res.count < k {
-            res.append(arr.removeLast().1)
+        // Collect the remaining numbers. The answer can be in any order.
+        var result: [Int] = []
+        while !heap.isEmpty {
+            let entry = heap.removeMin()
+            result.append(entry.num)
         }
 
-        return res
+        return result
+    }
+}
+
+private struct NumFreq: Comparable {
+    let num: Int
+    let freq: Int
+
+    static func < (lhs: NumFreq, rhs: NumFreq) -> Bool {
+        // Compare frequencies first. Use the number to break ties.
+        if lhs.freq == rhs.freq {
+            return lhs.num < rhs.num
+        }
+        return lhs.freq < rhs.freq
     }
 }
